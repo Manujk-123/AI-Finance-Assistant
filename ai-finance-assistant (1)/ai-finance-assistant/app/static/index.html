@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Finance Assistant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>AI Finance Assistant</h1>
+    <p class="sub">Paste your bank SMS. Get categorized spending and a forecast of next month.</p>
+  </div>
+  <div class="actions">
+    <button id="btn-demo" class="ghost">Load demo data</button>
+    <a id="btn-export" class="btn ghost" href="/api/export.csv">Export CSV</a>
+    <button id="btn-reset" class="ghost danger">Clear all</button>
+  </div>
+</header>
+
+<main>
+  <div id="empty" class="empty" hidden>
+    <strong>No transactions yet.</strong> Paste a bank SMS below, or <button id="empty-demo" class="link">load 12 months of demo data</button> to see everything working.
+  </div>
+
+  <section class="cards" aria-label="Summary">
+    <div class="card"><div class="k">Spent (12 months)</div><div class="v" id="s-expense">–</div></div>
+    <div class="card"><div class="k">Income (12 months)</div><div class="v" id="s-income">–</div></div>
+    <div class="card"><div class="k">Net saved</div><div class="v" id="s-net">–</div></div>
+    <div class="card forecast">
+      <div class="k">Forecast: <span id="f-month">next month</span></div>
+      <div class="v" id="f-value">–</div>
+      <div class="note" id="f-note">Needs 3 full months of data</div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="panel">
+      <h2>Income vs spending by month</h2>
+      <div id="chart-months" class="chart"></div>
+      <div class="legend"><span class="dot inc"></span>Income <span class="dot exp"></span>Spending</div>
+    </div>
+    <div class="panel">
+      <h2>Where your money goes</h2>
+      <div id="chart-cats" class="chart"></div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="panel add">
+      <h2>Add a bank SMS</h2>
+      <textarea id="sms" rows="6" placeholder="Paste one SMS, or several separated by a blank line"></textarea>
+      <div class="row">
+        <button id="btn-preview" class="primary">Preview</button>
+        <button id="btn-import" class="ghost">Import all</button>
+      </div>
+      <div class="samples">Try a sample:
+        <button class="link" data-sample="Rs.649.00 debited from A/c XX4821 on 18-12-2026 to VPA swiggy@icici (UPI Ref 4012345678). -HDFC Bank">food</button> ·
+        <button class="link" data-sample="INR 3,299.00 spent on HDFC Bank Card XX9876 at AMAZON on 20-12-2026. Avl Lmt: Rs 82,500">card</button> ·
+        <button class="link" data-sample="Rs 62000 credited to your a/c XX4821 on 01/12/2026 - SALARY ACME TECH. Avl bal Rs 91,204.50">salary</button> ·
+        <button class="link" data-sample="Your OTP is 482913. Do not share with anyone.">OTP</button>
+      </div>
+      <div id="preview" class="preview" hidden></div>
+      <div id="msg" class="msg" role="status"></div>
+    </div>
+
+    <div class="panel list">
+      <h2>Transactions</h2>
+      <div class="filters">
+        <input id="f-q" type="search" placeholder="Search merchant or text" aria-label="Search">
+        <select id="f-type" aria-label="Type"><option value="">All</option><option value="debit">Spending</option><option value="credit">Income</option></select>
+        <select id="f-cat" aria-label="Category"><option value="">All categories</option></select>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Via</th><th class="num">Amount</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="foot">
+        <button id="btn-more" class="ghost" hidden>Load more</button>
+        <span class="hint">Wrong category? Change it in the table, then
+          <button id="btn-retrain" class="link">retrain the model</button> so it learns from your fixes.</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
